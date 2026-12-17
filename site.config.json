@@ -1,0 +1,17 @@
+{
+  "site_name": "离线表格助手 · OfflineSheet",
+  "site_tagline": "纯浏览器本地运行的 Excel / CSV 合并去重与双表自动对账工具",
+  "site_description": "拔掉网线也能用的纯离线办公小工具：支持多张 Excel/CSV 自动合并去重（解决中文乱码）、双表自动对账查漏单与金额差。数据绝不上传服务器，支持免费体验与买断离线 Pro 版。",
+  "site_url": "https://your-site.pages.dev",
+  "pro_price_cn": "¥29.9",
+  "pro_price_usd": "$9",
+  "checkout_url_cn": "https://mbd.pub/o/bread/REPLACE_WITH_YOUR_PRODUCT_ID",
+  "checkout_url_global": "",
+  "contact_email": "support@example.com",
+  "free_limits": {
+    "merge_max_files": 2,
+    "merge_max_rows": 50,
+    "reconcile_preview_rows": 10
+  },
+  "indexnow_key": "41ebfd792f7e5a2b3376b6f57510b23b"
+}

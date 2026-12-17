@@ -1,0 +1,76 @@
+name: Scheduled SEO Publish & Verified Search Push
+
+on:
+  schedule:
+    # 每周二、周五北京时间 10:00（UTC 02:00）自动执行一次：控质防低质批量站风控
+    - cron: "0 2 * * 2,5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "仅演练不消耗 API（true/false）"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  auto-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Offline Regression & Site Pipeline Tests
+        run: |
+          node tests/test_core_engine.mjs
+          python3 tests/test_site_pipeline.py
+
+      - name: Run Auto SEO Agent (Generate 1 Guide + Build Check)
+        env:
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL || 'https://api.deepseek.com/v1' }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL || 'deepseek-flash' }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python3 scripts/auto_seo_agent.py --dry-run
+          else
+            python3 scripts/auto_seo_agent.py
+          fi
+
+      - name: Re-verify Site Pipeline After Generation
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: python3 tests/test_site_pipeline.py
+
+      - name: Commit & Push New Article (Triggers Cloudflare Pages Auto Deploy)
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "offline-tool-seo-agent[bot]"
+          git config user.email "seo-agent@users.noreply.github.com"
+          git add content/
+          if git diff --cached --quiet; then
+            echo "No new article generated today."
+            echo "HAS_NEW=false" >> $GITHUB_ENV
+          else
+            git commit -m "chore(seo): auto-publish scheduled guide"
+            git push
+            echo "HAS_NEW=true" >> $GITHUB_ENV
+          fi
+
+      - name: Verify Live Deployment & Push Official Search APIs (IndexNow / Baidu)
+        if: ${{ env.HAS_NEW == 'true' }}
+        env:
+          BAIDU_PUSH_URL: ${{ secrets.BAIDU_PUSH_URL }}
+          DEPLOY_CHECK_ATTEMPTS: "12"
+          DEPLOY_CHECK_DELAY: "10"
+        run: python3 scripts/auto_seo_agent.py --push-latest

@@ -1,0 +1,131 @@
+{
+  "description": "高搜索意图长尾关键词选题队列。GitHub Actions 每日按顺序自动取第 1 条 status=pending 的选题生成干货教程页并标记为 published。",
+  "topics": [
+    {
+      "slug": "excel-two-tables-reconcile-missing-orders",
+      "keyword": "财务两张Excel表格怎么快速对账查漏单和金额差",
+      "audience": "财务、出纳、电商运营",
+      "angle": "对比 VLOOKUP 公式报错与纯离线自动对账方案，强调不上传公司流水",
+      "status": "published"
+    },
+    {
+      "slug": "fix-csv-chinese-garbled-text-excel-wps",
+      "keyword": "Excel和WPS打开CSV中文乱码怎么一键解决",
+      "audience": "行政、电商客服、数据分析",
+      "angle": "解释 UTF-8 与 GBK/GB18030 编码冲突原因，演示浏览器离线自动识别转标准 xlsx",
+      "status": "published"
+    },
+    {
+      "slug": "merge-multiple-excel-files-safely-offline",
+      "keyword": "几十个Excel表格怎么安全合并成一张总表并去重",
+      "audience": "行政、HR、销售运营",
+      "angle": "警惕免费在线合并网站的隐私泄露风险，介绍免安装纯本地浏览器合并方案",
+      "status": "published"
+    },
+    {
+      "slug": "ecommerce-order-vs-bank-statement-reconciliation",
+      "keyword": "电商平台订单表和银行收款流水怎么快速核对差异",
+      "audience": "电商财务、网店老板",
+      "angle": "处理带人民币符号和逗号的金额列、0.01元尾差容差设置与差异报告导出",
+      "status": "pending"
+    },
+    {
+      "slug": "excel-remove-duplicates-by-order-id-across-files",
+      "keyword": "多个Excel文件跨表按订单号或手机号去重方法",
+      "audience": "运营、销售主管、电销团队",
+      "angle": "解决不同区域分表存在重复客户的问题，同时保留来源文件名方便溯源",
+      "status": "pending"
+    },
+    {
+      "slug": "why-never-upload-company-excel-to-free-online-tools",
+      "keyword": "免费在线Excel合并工具安全吗 公司账单隐私避坑指南",
+      "audience": "企业财务、法务、人事行政",
+      "angle": "科普在线工具上传服务器的风险，以及浏览器本地 DecompressionStream 纯离线解析原理",
+      "status": "pending"
+    },
+    {
+      "slug": "vlookup-na-error-reconcile-alternative",
+      "keyword": "财务对账用VLOOKUP总是N/A报错怎么办 替代方案推荐",
+      "audience": "财务新人、会计、统计员",
+      "angle": "拆解空格、文本数字格式不统一导致 VLOOKUP 失效的常见坑与一键清洗对账替代法",
+      "status": "pending"
+    },
+    {
+      "slug": "merge-excel-different-column-order-automatically",
+      "keyword": "表头顺序不一样的几十个Excel怎么自动对齐合并",
+      "audience": "各分公司汇总人员、行政主管",
+      "angle": "解决下属上报表格列顺序乱套、多出备注列的问题，自动按列名并集对齐",
+      "status": "pending"
+    },
+    {
+      "slug": "year-end-accounting-reconciliation-checklist-tools",
+      "keyword": "年底关账对账效率翻倍清单 财务离线核对工具推荐",
+      "audience": "会计、财务经理",
+      "angle": "围绕 12 月/1 月年底关账高频痛点，梳理应收应付双表核对与漏记排查步骤",
+      "status": "pending"
+    },
+    {
+      "slug": "mac-wps-excel-merge-without-vba-macro",
+      "keyword": "Mac电脑不能用VBA宏怎么批量合并多个Excel表格",
+      "audience": "Mac 办公用户、设计师、产品运营",
+      "angle": "痛点直击 Mac 上 VBA 宏受限/不兼容，用跨平台浏览器纯离线单文件轻松解决",
+      "status": "pending"
+    },
+    {
+      "slug": "alipay-wechat-merchant-bill-reconcile-with-erp",
+      "keyword": "支付宝微信商户账单导出CSV怎么和ERP订单快速对账",
+      "audience": "实体店主、餐饮财务、私域电商",
+      "angle": "直接解决支付宝/微信 GBK 编码 CSV 导入乱码及单号核对金额差问题",
+      "status": "pending"
+    },
+    {
+      "slug": "excel-clean-leading-trailing-spaces-and-blank-rows",
+      "keyword": "Excel表格里大量隐藏空格和空白行怎么一键批量清理",
+      "audience": "文员、数据录入员、HR",
+      "angle": "隐藏空格导致筛选统计出错与去重失效，演示一键自动清洗并导出规范 xlsx",
+      "status": "pending"
+    },
+    {
+      "slug": "compare-two-inventory-excel-sheets-find-differences",
+      "keyword": "仓库盘点表和系统库存表怎么快速对比找出数量差异",
+      "audience": "仓管、供应链、电商发货主管",
+      "angle": "把双表对账工具用于 SKU 库存盘盈盘亏核对，3 秒标红漏盘和数量差",
+      "status": "pending"
+    },
+    {
+      "slug": "payroll-attendance-two-sheets-cross-check",
+      "keyword": "人事考勤表和财务发薪名单怎么快速核对防漏发错发",
+      "audience": "HR 薪酬专员、出纳",
+      "angle": "按工号或姓名快速核对入离职漏记与薪资差异，强调敏感薪资数据绝不联网上传",
+      "status": "pending"
+    },
+    {
+      "slug": "csv-to-xlsx-batch-convert-keep-long-order-id",
+      "keyword": "CSV转Excel长订单号和身份证号变成科学计数法E+怎么办",
+      "audience": "电商客服、银行/物流对账人员",
+      "angle": "解释 Excel 自动把超长数字转 E+ 破坏数据的坑，演示保留纯文本防失真导出",
+      "status": "pending"
+    },
+    {
+      "slug": "no-install-excel-merge-tool-for-company-intranet",
+      "keyword": "公司内网电脑没有管理员权限装软件 怎么批量合并Excel",
+      "audience": "国企/银行/制造业内网员工",
+      "angle": "直击内网电脑不能装 Python/exe 的痛点，单文件 HTML 双击浏览器即可离线运行",
+      "status": "pending"
+    },
+    {
+      "slug": "supplier-statement-reconcile-amount-tolerance",
+      "keyword": "供应商月结对账单存在0.01元四舍五入尾差怎么批量核对",
+      "audience": "采购财务、应付会计",
+      "angle": "讲解四舍五入尾差干扰人工对账的痛点，演示自定义金额容差一键筛出真正异常单",
+      "status": "pending"
+    },
+    {
+      "slug": "merge-daily-sales-reports-with-source-filename",
+      "keyword": "合并30天销售日报时如何自动保留每一行来自哪个文件",
+      "audience": "门店店长、区域销售运营",
+      "angle": "合并后查错找不到出处是最烦的事，演示自动追加「来源文件」列一键溯源",
+      "status": "pending"
+    }
+  ]
+}

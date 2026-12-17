@@ -1,0 +1,393 @@
+<!-- 内置免费体验版工具（单源 core-engine.js，100% 浏览器本地计算，零上传） -->
+<section class="tool-shell" id="free-tool">
+  <div class="tool-head">
+    <div>
+      <span class="pill-ok">🔒 纯本地浏览器运行 · 零上传 · 免费体验</span>
+      <h1 class="hero-title">__HERO_H1__</h1>
+      <p class="hero-sub">__HERO_LEAD__</p>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="btnLoadDemo">⚡ 一键加载演示数据</button>
+      <a class="btn btn-pro" href="#pro-upgrade">👑 离线 Pro 完整版（__PRO_PRICE__）</a>
+    </div>
+  </div>
+
+  __EXTRA_DEMO_NOTE__
+
+  <div class="tabs">
+    <button class="tab-btn" data-tab="merge" id="tabBtnMerge">① 多表合并与去重</button>
+    <button class="tab-btn" data-tab="reconcile" id="tabBtnReconcile">② 双表自动对账（查漏单 / 差额 / 脏金额）</button>
+  </div>
+
+  <!-- Tab 1: Merge -->
+  <div class="tab-pane" id="pane-merge">
+    <div class="dropzone" id="dropMerge">
+      <strong>点击或拖入 .xlsx / .csv 文件（免费版最多 __MERGE_MAX_FILES__ 份，导出前 __MERGE_MAX_ROWS__ 行）</strong>
+      <span>自动对齐表头 · 清理空行与空格 · 智能识别 UTF-8 / GBK 防中文乱码 · 保留 18 位长订单号</span>
+      <input type="file" id="inputMerge" multiple accept=".xlsx,.csv,.tsv,.txt" style="display:none" />
+    </div>
+    <div class="file-list" id="mergeFileList"></div>
+    <div class="controls" id="mergeControls" style="display:none">
+      <label class="ctrl-group"><input type="checkbox" id="optAddSource" checked /> 追加来源文件列</label>
+      <label class="ctrl-group"><input type="checkbox" id="optTrimClean" checked /> 清理空格与空行</label>
+      <div class="ctrl-group">
+        <label for="optDedupCol">去重：</label>
+        <select id="optDedupCol"><option value="__ALL__">整行去重</option><option value="__NONE__">不去重</option></select>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnClearMerge" style="margin-left:auto">清空</button>
+    </div>
+
+    <div id="mergeResultBox" style="display:none;margin-top:16px">
+      <div class="limit-banner" id="mergeLimitBanner" style="display:none"></div>
+      <div class="kpi-grid" id="mergeKpis"></div>
+      <div class="export-bar">
+        <button class="btn" id="btnExportMergeCsv">📄 免费导出 CSV（最多前 __MERGE_MAX_ROWS__ 行）</button>
+        <a class="btn btn-pro" href="#pro-upgrade">📥 无限文件/行数 &amp; 标准 Excel 导出 · Pro 专享</a>
+      </div>
+      <div class="table-wrap" id="mergeTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Reconcile -->
+  <div class="tab-pane" id="pane-reconcile">
+    <div class="two-col">
+      <div class="dropzone compact" id="dropRecA">
+        <strong>📄 表 A（如：业务系统订单表）</strong>
+        <span id="recAStatus">点击或拖入 .xlsx / .csv</span>
+        <input type="file" id="inputRecA" accept=".xlsx,.csv,.tsv,.txt" style="display:none" />
+      </div>
+      <div class="dropzone compact" id="dropRecB">
+        <strong>📄 表 B（如：财务收款 / 银行流水）</strong>
+        <span id="recBStatus">点击或拖入 .xlsx / .csv</span>
+        <input type="file" id="inputRecB" accept=".xlsx,.csv,.tsv,.txt" style="display:none" />
+      </div>
+    </div>
+
+    <div class="controls" id="recControls" style="display:none">
+      <div class="ctrl-group"><label for="recKeyA">表A主键：</label><select id="recKeyA"></select></div>
+      <div class="ctrl-group"><label for="recKeyB">表B主键：</label><select id="recKeyB"></select></div>
+      <div class="ctrl-group"><label for="recValA">表A金额：</label><select id="recValA"></select></div>
+      <div class="ctrl-group"><label for="recValB">表B金额：</label><select id="recValB"></select></div>
+      <div class="ctrl-group"><label for="recTol">容差：</label><input type="number" id="recTol" value="0.01" step="0.01" min="0" style="width:72px" /></div>
+      <label class="ctrl-group"><input type="checkbox" id="recIgnoreCase" /> 忽略大小写</label>
+      <button class="btn btn-primary btn-sm" id="btnRunRec" style="margin-left:auto">🔍 开始对账</button>
+    </div>
+
+    <div id="recResultBox" style="display:none;margin-top:16px">
+      <div class="warn-box" id="recWarnings" style="display:none"></div>
+      <div class="limit-banner" id="recLimitBanner" style="display:none"></div>
+      <div class="kpi-grid" id="recKpis"></div>
+      <div class="summary-bar" id="recMoneyBar" style="display:none"></div>
+      <div class="export-bar">
+        <a class="btn btn-pro" href="#pro-upgrade">👑 升级 Pro（__PRO_PRICE__）查看全部明细并导出完整 Excel / CSV 对账报告</a>
+      </div>
+      <div class="table-wrap" id="recTableWrap"></div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* __CORE_ENGINE_JS__ */
+</script>
+<script>
+(() => {
+  'use strict';
+  const Core = globalThis.OfflineSheetCore;
+  const MERGE_MAX_FILES = __MERGE_MAX_FILES__;
+  const MERGE_MAX_ROWS = __MERGE_MAX_ROWS__;
+  const RECONCILE_PREVIEW_ROWS = __RECONCILE_PREVIEW_ROWS__;
+  const DEFAULT_TAB = "__DEFAULT_TAB__";
+  const SCENARIO_DEMO = __DEMO_DATASET__;
+  const $ = (id) => document.getElementById(id);
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+  function bindDrop(dropEl, inputEl, cb) {
+    dropEl.addEventListener('click', () => inputEl.click());
+    dropEl.addEventListener('dragover', (e) => { e.preventDefault(); dropEl.classList.add('dragover'); });
+    dropEl.addEventListener('dragleave', () => dropEl.classList.remove('dragover'));
+    dropEl.addEventListener('drop', (e) => { e.preventDefault(); dropEl.classList.remove('dragover'); if (e.dataTransfer.files?.length) cb(Array.from(e.dataTransfer.files)); });
+    inputEl.addEventListener('change', () => { if (inputEl.files?.length) cb(Array.from(inputEl.files)); inputEl.value = ''; });
+  }
+
+  function activateTab(tabName) {
+    const target = tabName === 'reconcile' ? 'reconcile' : 'merge';
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === target));
+    document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${target}`));
+  }
+  document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
+  activateTab(DEFAULT_TAB);
+
+  /* ==================== Tab 1: Free Merge ==================== */
+  let mergeFiles = [];
+  let lastMerge = null;
+
+  bindDrop($('dropMerge'), $('inputMerge'), async (files) => {
+    let hitFileLimit = false;
+    for (const f of files) {
+      if (mergeFiles.length >= MERGE_MAX_FILES) { hitFileLimit = true; break; }
+      try {
+        const parsed = await Core.parseUploadedFile(f);
+        if (parsed.headers.length) mergeFiles.push({ name: f.name, ...parsed });
+      } catch (e) { showToast(e.message || '解析失败'); }
+    }
+    if (hitFileLimit) showToast(`免费体验版最多同时合并 ${MERGE_MAX_FILES} 份文件，升级 Pro 彻底不限数量！`);
+    refreshMergeCols(); recomputeMerge();
+  });
+
+  function refreshMergeCols() {
+    const set = new Set();
+    mergeFiles.forEach((f) => f.headers.forEach((h) => set.add(h)));
+    const sel = $('optDedupCol'); const prev = sel.value;
+    sel.innerHTML = '<option value="__ALL__">整行去重</option><option value="__NONE__">不去重</option>' +
+      Array.from(set).map((h) => `<option value="${Core.escapeHtml(h)}">按列「${Core.escapeHtml(h)}」去重</option>`).join('');
+    if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+  }
+
+  function recomputeMerge() {
+    const listEl = $('mergeFileList');
+    if (!mergeFiles.length) {
+      listEl.innerHTML = ''; $('mergeControls').style.display = 'none'; $('mergeResultBox').style.display = 'none';
+      lastMerge = null; return;
+    }
+    $('mergeControls').style.display = 'flex';
+    listEl.innerHTML = mergeFiles.map((f, i) =>
+      `<span class="file-chip">📄 <b>${Core.escapeHtml(f.name)}</b> (${f.rows.length}行) <button data-del="${i}">×</button></span>`
+    ).join('');
+    listEl.querySelectorAll('button[data-del]').forEach((b) => b.addEventListener('click', () => {
+      mergeFiles.splice(Number(b.dataset.del), 1); refreshMergeCols(); recomputeMerge();
+    }));
+
+    lastMerge = Core.mergeTables(mergeFiles, {
+      mode: 'free',
+      maxFiles: MERGE_MAX_FILES,
+      maxRows: MERGE_MAX_ROWS,
+      addSource: $('optAddSource').checked,
+      trim: $('optTrimClean').checked,
+      dedupCol: $('optDedupCol').value,
+    });
+
+    $('mergeResultBox').style.display = 'block';
+    const lb = $('mergeLimitBanner');
+    if (lastMerge.rowsCapped || lastMerge.filesCapped) {
+      lb.style.display = 'block';
+      lb.innerHTML = `共清洗出 <b>${lastMerge.totalValidRows}</b> 行有效数据；免费版最多处理 <b>${MERGE_MAX_FILES}</b> 份文件并展示/导出前 <b>${MERGE_MAX_ROWS}</b> 行。<a href="#pro-upgrade">升级离线 Pro 版（__PRO_PRICE__）解锁无限批量与标准 Excel 导出 →</a>`;
+    } else lb.style.display = 'none';
+
+    $('mergeKpis').innerHTML = `
+      <div class="kpi"><small>已导入文件</small><strong>${lastMerge.usedFilesCount} 份</strong></div>
+      <div class="kpi"><small>原始行数</small><strong>${lastMerge.rawCount} 行</strong></div>
+      <div class="kpi warn"><small>剔除重复/空行</small><strong>${lastMerge.dupRemoved + lastMerge.emptyRemoved} 行</strong></div>
+      <div class="kpi ok"><small>有效输出</small><strong>${lastMerge.totalValidRows} 行</strong></div>`;
+
+    $('mergeTableWrap').innerHTML = `<table><thead><tr>${lastMerge.headers.map((h) => `<th>${Core.escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${
+      lastMerge.rows.map((r) => `<tr>${lastMerge.headers.map((h) => `<td>${Core.escapeHtml(r[h])}</td>`).join('')}</tr>`).join('')
+    }</tbody></table>`;
+  }
+
+  ['optAddSource', 'optTrimClean', 'optDedupCol'].forEach((id) => $(id).addEventListener('change', recomputeMerge));
+  $('btnClearMerge').addEventListener('click', () => { mergeFiles = []; recomputeMerge(); });
+  $('btnExportMergeCsv').addEventListener('click', () => {
+    if (!lastMerge || !lastMerge.rows.length) return;
+    triggerDownload(Core.buildCsvBlob(lastMerge.headers, lastMerge.rows), '合并结果_免费体验版.csv');
+    showToast(`已导出 ${lastMerge.rows.length} 行 CSV（UTF-8 BOM 防乱码）`);
+  });
+
+  /* ==================== Tab 2: Free Reconcile (Full Stats + Locked Top 10 Preview + No Export) ==================== */
+  let recA = null;
+  let recB = null;
+  let recFilter = 'ALL';
+
+  function updateRecControls() {
+    if (!recA || !recB) { $('recControls').style.display = 'none'; $('recResultBox').style.display = 'none'; return; }
+    $('recControls').style.display = 'flex';
+    const fill = (id, hs, allowNone) => {
+      $(id).innerHTML = (allowNone ? '<option value="__NONE__">不核对金额</option>' : '') +
+        hs.map((h) => `<option value="${Core.escapeHtml(h)}">${Core.escapeHtml(h)}</option>`).join('');
+    };
+    fill('recKeyA', recA.headers, false); fill('recKeyB', recB.headers, false);
+    fill('recValA', recA.headers, true); fill('recValB', recB.headers, true);
+    const kp = /单号|编号|订单|流水|order|id|手机|姓名/i;
+    const ap = /金额|实付|实收|应收|总额|amount|price|元/i;
+    $('recKeyA').value = recA.headers.find((h) => kp.test(h)) || recA.headers[0];
+    $('recKeyB').value = recB.headers.find((h) => kp.test(h)) || recB.headers[0];
+    const aA = recA.headers.find((h) => ap.test(h)); if (aA) $('recValA').value = aA;
+    const aB = recB.headers.find((h) => ap.test(h)); if (aB) $('recValB').value = aB;
+  }
+
+  bindDrop($('dropRecA'), $('inputRecA'), async (fs) => {
+    try {
+      const p = await Core.parseUploadedFile(fs[0]);
+      recA = { name: fs[0].name, ...p };
+      $('recAStatus').innerHTML = `✅ <b>${Core.escapeHtml(recA.name)}</b>（${recA.rows.length}行）`;
+      updateRecControls(); if (recA && recB) { recFilter = 'ALL'; renderRec(); }
+    } catch (e) { showToast(e.message || '表 A 解析失败'); }
+  });
+  bindDrop($('dropRecB'), $('inputRecB'), async (fs) => {
+    try {
+      const p = await Core.parseUploadedFile(fs[0]);
+      recB = { name: fs[0].name, ...p };
+      $('recBStatus').innerHTML = `✅ <b>${Core.escapeHtml(recB.name)}</b>（${recB.rows.length}行）`;
+      updateRecControls(); if (recA && recB) { recFilter = 'ALL'; renderRec(); }
+    } catch (e) { showToast(e.message || '表 B 解析失败'); }
+  });
+
+  function renderRec() {
+    if (!recA || !recB) return;
+    const report = Core.reconcile(recA, recB, {
+      mode: 'free',
+      keyA: $('recKeyA').value,
+      keyB: $('recKeyB').value,
+      valA: $('recValA').value,
+      valB: $('recValB').value,
+      tol: Math.max(0, Number($('recTol').value) || 0),
+      ignoreCase: $('recIgnoreCase').checked,
+      previewLimit: RECONCILE_PREVIEW_ROWS,
+      filter: recFilter,
+    });
+
+    $('recResultBox').style.display = 'block';
+    const wb = $('recWarnings');
+    if (report.warnings.length) {
+      wb.style.display = 'block';
+      wb.innerHTML = '<strong>⚠️ 对账数据质量提醒：</strong><ul>' +
+        report.warnings.map((w) => `<li>${Core.escapeHtml(w)}</li>`).join('') + '</ul>';
+    } else wb.style.display = 'none';
+
+    const lb = $('recLimitBanner');
+    if (report.stats.ALL > RECONCILE_PREVIEW_ROWS) {
+      lb.style.display = 'block';
+      lb.innerHTML = `已完成全部 <b>${report.stats.ALL}</b> 笔单号的全量统计；免费体验版仅锁定展示异常优先级最高的前 <b>${RECONCILE_PREVIEW_ROWS}</b> 条预览且不开放明细导出。<a href="#pro-upgrade">升级离线 Pro 版（__PRO_PRICE__）立即查看并导出全部明细 →</a>`;
+    } else {
+      lb.style.display = 'block';
+      lb.innerHTML = `免费体验版可完整核对并预览最多 <b>${RECONCILE_PREVIEW_ROWS}</b> 条结果；如需导出完整 Excel / CSV 对账报告或断网处理大表，请 <a href="#pro-upgrade">升级离线 Pro 版（__PRO_PRICE__）→</a>`;
+    }
+
+    const s = report.stats;
+    const defs = [
+      ['ALL', '全部单号', `${s.ALL} 笔`, ''],
+      ['REVIEW', '待人工核对', `${s.REVIEW} 笔`, 'review'],
+      ['DIFF', '金额不一致', `${s.DIFF} 笔`, 'warn'],
+      ['ONLY_A', '表B漏记', `${s.ONLY_A} 笔`, 'err'],
+      ['ONLY_B', '表A漏记', `${s.ONLY_B} 笔`, 'purple'],
+      ['MATCH', '完全一致', `${s.MATCH} 笔`, 'ok'],
+    ];
+    $('recKpis').innerHTML = defs.map(([k, t, v, cls]) =>
+      `<div class="kpi clickable ${cls} ${recFilter === k ? 'selected' : ''}" data-f="${k}"><small>${t}</small><strong>${v}</strong></div>`
+    ).join('');
+    $('recKpis').querySelectorAll('.kpi').forEach((el) => el.addEventListener('click', () => {
+      recFilter = el.dataset.f; renderRec();
+    }));
+
+    if (report.compareAmt) {
+      $('recMoneyBar').style.display = 'flex';
+      if (report.blocked) {
+        $('recMoneyBar').innerHTML = `<span style="color:#b91c1c;font-weight:700">⚠️ 检测到混合币种（${Core.escapeHtml(report.currencies.join(' / '))}），已禁止跨币种直接汇总。</span>`;
+      } else {
+        const aText = report.totalA === null
+          ? '<b style="color:#b45309">含待核金额（暂不汇总）</b>'
+          : `<b>${Core.escapeHtml(Core.formatCurrency(report.totalA, report.currencies))}</b>`;
+        const bText = report.totalB === null
+          ? '<b style="color:#b45309">含待核金额（暂不汇总）</b>'
+          : `<b>${Core.escapeHtml(Core.formatCurrency(report.totalB, report.currencies))}</b>`;
+        let netHtml;
+        if (report.net === null) {
+          netHtml = '<b style="color:#b45309">含待核金额（暂不计算净差额）</b>';
+        } else {
+          const netColor = Math.abs(report.net) > report.tol ? '#b91c1c' : '#047857';
+          const prefix = report.net > 0 ? '+' : '';
+          netHtml = `<b style="color:${netColor}">${prefix}${Core.escapeHtml(Core.formatCurrency(report.net, report.currencies))}</b>`;
+        }
+        $('recMoneyBar').innerHTML = `<span>表A总额：${aText}</span><span>表B总额：${bText}</span><span>净差额：${netHtml}</span>`;
+      }
+    } else $('recMoneyBar').style.display = 'none';
+
+    const list = report.preview;
+    const cols = report.rows.length ? Object.keys(report.rows[0]).filter((k) => k !== '_s') : [];
+    const bc = { REVIEW: 'b-review', MATCH: 'b-ok', DIFF: 'b-warn', ONLY_A: 'b-err', ONLY_B: 'b-purple' };
+    if (!list.length) {
+      if (report.fullFilteredCount > 0) {
+        $('recTableWrap').innerHTML = `<div class="empty-tip">全量对账结果中共有 <b>${report.fullFilteredCount}</b> 笔此类记录，当前免费预览仅锁定展示异常优先级最高的前 ${RECONCILE_PREVIEW_ROWS} 条。<br/><a href="#pro-upgrade">升级离线 Pro 版（__PRO_PRICE__）立即查看并导出全部明细 →</a></div>`;
+      } else {
+        $('recTableWrap').innerHTML = '<div class="empty-tip">当前筛选条件下无记录</div>';
+      }
+    } else {
+      $('recTableWrap').innerHTML = `<table><thead><tr>${cols.map((x) => `<th>${Core.escapeHtml(x)}</th>`).join('')}</tr></thead><tbody>${
+        list.map((r) => `<tr>${cols.map((x) => x === '对账状态' ? `<td><span class="badge ${bc[r._s]}">${Core.escapeHtml(r[x])}</span></td>` : `<td>${Core.escapeHtml(r[x])}</td>`).join('')}</tr>`).join('')
+      }</tbody></table>`;
+    }
+  }
+  $('btnRunRec').addEventListener('click', () => { recFilter = 'ALL'; renderRec(); });
+
+  /* ==================== 场景专属演示数据加载（支持 GBK Base64 实时解码） ==================== */
+  function loadDemoData() {
+    const demo = SCENARIO_DEMO || {};
+
+    if (demo.csv_base64) {
+      const bin = atob(demo.csv_base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const decoded = Core.decodeBytesSmart(bytes);
+      const parsed = Core.parseCsvText(decoded.text);
+      const fileName = (demo.mergeFiles && demo.mergeFiles[0] && demo.mergeFiles[0].name) || '发货明细_GBK.csv';
+      mergeFiles = [{ name: fileName, headers: parsed.headers, rows: parsed.rows }];
+      $('optAddSource').checked = Boolean(demo.addSource);
+      $('optTrimClean').checked = demo.trim !== false;
+      refreshMergeCols();
+      $('optDedupCol').value = demo.dedupCol ? demo.dedupCol : '__NONE__';
+      recomputeMerge();
+      activateTab('merge');
+      showToast(`已实时按 ${decoded.encoding} 解码 GBK 演示字节并保留 18 位长单号！`);
+      return;
+    }
+
+    if (Array.isArray(demo.mergeFiles) && demo.mergeFiles.length) {
+      mergeFiles = demo.mergeFiles.map((f) => ({
+        name: f.name,
+        headers: f.headers.slice(),
+        rows: f.rows.map((r) => ({ ...r })),
+      }));
+      $('optAddSource').checked = demo.addSource !== false;
+      $('optTrimClean').checked = demo.trim !== false;
+      refreshMergeCols();
+      $('optDedupCol').value = demo.dedupCol ? demo.dedupCol : '__NONE__';
+      recomputeMerge();
+    }
+
+    if (demo.recA && demo.recB) {
+      recA = { name: demo.recA.name, headers: demo.recA.headers.slice(), rows: demo.recA.rows.map((r) => ({ ...r })) };
+      recB = { name: demo.recB.name, headers: demo.recB.headers.slice(), rows: demo.recB.rows.map((r) => ({ ...r })) };
+      $('recAStatus').innerHTML = `✅ <b>${Core.escapeHtml(recA.name)}</b>（${recA.rows.length}行）`;
+      $('recBStatus').innerHTML = `✅ <b>${Core.escapeHtml(recB.name)}</b>（${recB.rows.length}行）`;
+      updateRecControls();
+      if (demo.keyA) $('recKeyA').value = demo.keyA;
+      if (demo.keyB) $('recKeyB').value = demo.keyB;
+      if (demo.valA) $('recValA').value = demo.valA;
+      if (demo.valB) $('recValB').value = demo.valB;
+      if (demo.tol !== undefined) $('recTol').value = String(demo.tol);
+      recFilter = 'ALL';
+      renderRec();
+    }
+
+    activateTab(DEFAULT_TAB);
+    showToast('已加载本场景演示数据，可直接核对效果！');
+  }
+
+  $('btnLoadDemo').addEventListener('click', loadDemoData);
+})();
+</script>
